@@ -1,4 +1,4 @@
-# Linux Infrastructure Monitor & Automated Alerting Pipeline
+# AWS EC2 Linux instance Infrastructure Monitoring & Automated Alerting Pipeline
 
 A lightweight, automated DevOps infrastructure monitoring ecosystem built natively in Bash. This project implements a dual-layered monitoring strategy on an AWS EC2 instance: combining long-term macro analytical summaries with real-time, proactive micro threshold alerts.
 
