@@ -3,7 +3,7 @@
 A lightweight, automated system monitoring project built natively with Bash scripts. This project sets up a dual-layered monitoring strategy on an AWS EC2 instance: combining weekly health summaries with real-time, proactive CPU threshold alerts.
 ##  Features
 
-*   **Weekly Health Summaries (`systemcheck.sh`)**: Collects core server performance data—including CPU usage, memory (RAM) capacity, available disk storage space, and system uptime.
+*   **Weekly Health Summaries (`systemcheck.sh`)**: Collects core server performance data including CPU usage, memory (RAM) capacity, available disk storage space, and system uptime.
 *   **Real-Time Threshold Alerts (`cpu_alert.sh`)**: Runs an automated background check every 5 minutes, parsing active processes to instantly detect if any application is spiking and overloading the server.
 *   **Secure Email Notifications**: Automatically logs into Gmail and forwards critical alert reports straight to your inbox using an encrypted `msmtp` mail relay with TLS security.
 *   **Clean Logging Setup**: Uses Linux data streams and error handling (`2>&1`) to keep your script files neat and organized inside a dedicated logging folder.
