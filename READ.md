@@ -1,31 +1,38 @@
-# AWS EC2 Linux instance Infrastructure Monitoring & Automated Alerting Pipeline
+# AWS EC2 Linux instance System Monitor & Automated Alerting Pipeline
 
-A lightweight, automated DevOps infrastructure monitoring ecosystem built natively in Bash. This project implements a dual-layered monitoring strategy on an AWS EC2 instance: combining long-term macro analytical summaries with real-time, proactive micro threshold alerts.
+A lightweight, automated system monitoring project built natively with Bash scripts. This project sets up a dual-layered monitoring strategy on an AWS EC2 instance: combining weekly health summaries with real-time, proactive CPU threshold alerts.
+##  Features
 
-## 🚀 Features
+*   **Weekly Health Summaries (`systemcheck.sh`)**: Collects core server performance data—including CPU usage, memory (RAM) capacity, available disk storage space, and system uptime.
+*   **Real-Time Threshold Alerts (`cpu_alert.sh`)**: Runs an automated background check every 5 minutes, parsing active processes to instantly detect if any application is spiking and overloading the server.
+*   **Secure Email Notifications**: Automatically logs into Gmail and forwards critical alert reports straight to your inbox using an encrypted `msmtp` mail relay with TLS security.
+*   **Clean Logging Setup**: Uses Linux data streams and error handling (`2>&1`) to keep your script files neat and organized inside a dedicated logging folder.
 
-*   **Macro Health Summaries (`systemcheck.sh`)**: Aggregates vital system performance telemetry—including CPU utilization headers, active memory (RAM) ceilings, live storage disk volumes, and standard system uptime.
-*   **Micro Threshold Alerting (`cpu_alert.sh`)**: Runs an automated 5-minute background check parsing process data streams to detect unauthorized resource consumption spikes.
-*   **Secure Mail Relay Routing**: Standardizes and forwards critical alert payloads directly to stakeholder endpoints utilizing an encrypted `msmtp` SMTP relay with TLS authentication.
-*   **Decoupled Logging Architecture**: Implements advanced standard I/O streams and error handling (`2>&1`) to isolate raw software configurations from persistent operational logging directories.
-
----
-
-## 📐 Architecture & Telemetry Mapping
-
-The system relies on high-accuracy data mapping using text parsing utilities like `awk` and `cut`. Because structural grids vary between dynamic scoreboards and static reporting snapshots, the scripts target columns based on strict utility specifications:
-
-### 1. Static Snapshot Parsing (`ps aux`)
-Used in automated threshold calculations due to its predictable telemetry indexing layout:
-*   `$3`: Extracted for real-time `%CPU` whole-integer mapping.
-*   `$11`: Targeted for binary path application naming.
-
-### 2. Interactive Real-Time Scoping (`top`)
-Utilized explicitly for manual terminal cross-examination, placing active monitoring values at index `$9` (`%CPU`) and index `$12` (`COMMAND`).
 
 ---
 
-## 🛠️ Installation & Configuration
+##  Understanding the Script Layout (Column Mapping)
+
+This project uses text tools like `awk` and `cut` to pull out specific numbers from long lists of system data. 
+
+Because different Linux commands lay out their data columns differently, the scripts are hardcoded to look at specific index numbers depending on the tool being used:
+
+### 1. Script Automation (`ps aux`)
+We use the `ps aux` command inside the automated scripts because its layout never shifts. If you count the text blocks from left to right:
+*   `$3`: This is the 3rd column, which holds the raw **%CPU** number.
+*   `$11`: This is the 11th column, which holds the **Application Name** causing the spike.
+
+### 2. Manual Testing (`top`)
+When checking the server live in the terminal using the `top` command, the data moves to different columns:
+*   `$9`: The **%CPU** number moves down to the 9th column.
+*   `$12`: The **Application Name** moves down to the 12th column.
+
+*Note: Keeping track of these column shifts is exactly how the script avoids grabbing timestamps by mistake and calculates math thresholds perfectly.*
+
+
+---
+
+##  Installation & Configuration
 
 ### Prerequisites
 Install the required secure mail routing packages based on your Linux distribution:
@@ -45,7 +52,7 @@ Create a secure account runtime environment mapping configuration profile:
 nano ~/.msmtprc
 ```
 
-Populate the file with the secure profile settings below (ensure you use a secure **App Password**, not your primary account password):
+Configure the file with the secure profile settings below (ensure you use a secure **App Password**, not your primary account password):
 
 ```text
 defaults
@@ -69,7 +76,7 @@ Secure the configuration file permissions so other system users cannot read your
 chmod 600 ~/.msmtprc
 ```
 
-### 2. Deploy the Script Automation Matrix
+### 2. Deploy the Script Automation
 Clone the scripts into your preferred directory (e.g., `/home/ec2-user/SCRIPTS/`) and grant executable system permissions:
 
 ```bash
@@ -79,15 +86,15 @@ chmod +x /home/ec2-user/SCRIPTS/cpu_alert.sh
 
 ---
 
-## ⏱️ Orchestration Schedule (`cron`)
+## ⏱️ Schedule the script  (`cron`)
 
-To mitigate alert fatigue while retaining proactive security constraints, the operational automated orchestration layout separates tasks cleanly inside your `crontab -e` configuration:
+To mitigate alert fatigue while retaining proactive security constraints, the scheduled scripts are layed out separately  inside your `crontab -e` configuration:
 
 ```text
-# 🚨 Real-time Micro Threshold Alerts (Executes every 5 minutes - Silent unless breached)
+#  Real-time Micro Threshold Alerts (Executes every 5 minutes - Silent unless breached)
 */5 * * * * /home/ec2-user/SCRIPTS/cpu_alert.sh > /dev/null 2>&1
 
-# 📊 Macro Infrastructure Health Summaries (Executes every Monday morning at 8:00 AM)
+#  Macro Infrastructure Health Summaries (Executes every Monday morning at 8:00 AM)
 0 8 * * 1 /home/ec2-user/SCRIPTS/systemcheck.sh > /home/ec2-user/SCRIPTS/scripts.log/searches 2>&1 ; mailx -s "Weekly Infrastructure Health Summary" stakeholder@email.com < /home/ec2-user/SCRIPTS/scripts.log/searches
 ```
 
